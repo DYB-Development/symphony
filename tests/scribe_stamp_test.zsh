@@ -316,6 +316,22 @@ assert_equals "Model: \`claude-opus-5[1m]\`, cc \`9.9.9\`" \
   "accepts an identifier carrying a context marker"
 drop_root
 
+echo "scribe-stamp.sh run through a link:"
+
+new_root
+commit_rules agents/pr-scribe.md rules/pr-body.md rules/draft-reading.md rules/writing-style.md
+PACKAGE="$SCRIBE_STAMP_ROOT"
+mkdir -p "$PACKAGE/bin"
+cp "$STAMP" "$PACKAGE/bin/scribe-stamp.sh"
+LINKED_HOME="$(mktemp -d "${TMPDIR:-/tmp}/scribe_stamp_home.XXXXXX")"
+mkdir -p "$LINKED_HOME/bin"
+ln -s "$PACKAGE/bin/scribe-stamp.sh" "$LINKED_HOME/bin/scribe-stamp.sh"
+unset SCRIBE_STAMP_ROOT
+assert_equals "Scribe: pr-scribe \`$(git -C "$PACKAGE" log -1 --format=%h -- agents/pr-scribe.md)\`" \
+  "$("$LINKED_HOME/bin/scribe-stamp.sh" pr claude-opus-5 2>&1 | sed -n 3p)" \
+  "run through a link in a folder that is not a git repository, reads the package the link points into"
+rm -rf "$PACKAGE" "$LINKED_HOME"
+
 rm -rf "$TEMPLATES"
 
 echo ""
