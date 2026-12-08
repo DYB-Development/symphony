@@ -49,7 +49,15 @@ fi
 [ -z "$source" ] ||
   printf '%s' "$source" | grep -qE '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+@[0-9a-f]{7,40}$' || usage
 
-root=${SCRIBE_STAMP_ROOT:-$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+script=${BASH_SOURCE[0]}
+while [ -L "$script" ]; do
+  target=$(readlink "$script")
+  case $target in
+    /*) script=$target ;;
+    *) script=$(dirname "$script")/$target ;;
+  esac
+done
+root=${SCRIBE_STAMP_ROOT:-$(cd -P "$(dirname "$script")/.." && pwd)}
 
 case "$kind" in
   pr)     scribe=pr-scribe;     rules=(pr-body draft-reading writing-style); [ -z "$source" ] || usage ;;
