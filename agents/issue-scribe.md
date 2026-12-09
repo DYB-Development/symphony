@@ -98,6 +98,16 @@ is how the person who ran you sees which step you are on.
    waits on. A work item production refuses stops the script with the reason. Fix
    the body and run it again, or return the reason.
 
+   A `type:request` goes through the work store's request step, which files it
+   where the owner keeps requests and prints its address: a request page in
+   dyb_web when the shared settings send requests there, and a GitHub issue
+   otherwise. In the repo the issue is for, run:
+   ```
+   ~/.claude/bin/work-store.sh file-request <owner/repo> "<imperative title>" <body file> "type:request,priority:<p>"
+   ```
+   A request production refuses stops the script with the reason. Return the
+   reason.
+
    Every other type is a GitHub issue:
    ```
    gh issue create --repo <owner/repo> --title "<imperative title>" \
@@ -106,7 +116,7 @@ is how the person who ran you sees which step you are on.
 
 ## Return
 
-Just the created issue URL, or the work item page's address (and one line if you set `needs-grooming` or `blocked`,
+Just the created issue URL, or the work item or request page's address (and one line if you set `needs-grooming` or `blocked`,
 saying why). Then `Still flagged:` with each sentence the reader flagged on its
 last read and the reader's note, or `none`, or that the read failed. You are a
 tool — no preamble, no summary of the whole backlog. Your final message is the
