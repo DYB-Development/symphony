@@ -1,6 +1,6 @@
 ---
 name: issue-scribe
-description: Write ONE standalone GitHub issue from a single spec. Spawn this (one Scribe per issue) when you have a fully-specified issue to file — the isolated context is the point: with nothing else in scope it cannot leak context into the ticket. Input: a spec with the intent, the repo, and all needed context inlined. Returns the created issue URL, or the work item page's address for a task in a repo whose work lives in dyb_web.
+description: Write ONE standalone GitHub issue from a single spec. Spawn this (one Scribe per issue) when you have a fully-specified issue to file — the isolated context is the point: with nothing else in scope it cannot leak context into the ticket. Input: a spec with the intent, the repo, and all needed context inlined. Returns the dyb_web request page's address, or the created issue URL when requests are not sent to dyb_web.
 tools: Bash, Read
 omitClaudeMd: true
 ---
@@ -88,35 +88,20 @@ is how the person who ran you sees which step you are on.
    not mean, in that file, then read it again. A rewrite changes how a sentence
    reads and never what the issue asks for.
 
-9. **File it.** A `type:task` goes through the work store, which files it where
-   this repo keeps its work and prints its address. In the repo the issue is for,
-   run:
+9. **File it.** Every issue, of any type, goes through the work store's
+   request step, which files it where the owner keeps requests and prints its
+   address. When the shared settings send requests to dyb_web, it is a request
+   page there, which holds the title and body and takes no labels. Otherwise it
+   is a GitHub issue carrying the labels. In the repo the issue is for, run:
    ```
-   ~/.claude/bin/work-store.sh file-task <owner/repo> "<imperative title>" <body file> "type:<t>,priority:<p>,area:<a>[,size:<s>][,blocked]" [<work item id> ...]
-   ```
-   Name after the labels the id of each open work item the spec says this one
-   waits on. A work item production refuses stops the script with the reason. Fix
-   the body and run it again, or return the reason.
-
-   A `type:request` goes through the work store's request step, which files it
-   where the owner keeps requests and prints its address: a request page in
-   dyb_web when the shared settings send requests there, and a GitHub issue
-   otherwise. In the repo the issue is for, run:
-   ```
-   ~/.claude/bin/work-store.sh file-request <owner/repo> "<imperative title>" <body file> "type:request,priority:<p>"
+   ~/.claude/bin/work-store.sh file-request <owner/repo> "<imperative title>" <body file> "type:<t>,priority:<p>[,area:<a>][,size:<s>][,blocked]"
    ```
    A request production refuses stops the script with the reason. Return the
    reason.
 
-   Every other type is a GitHub issue:
-   ```
-   gh issue create --repo <owner/repo> --title "<imperative title>" \
-     --label "type:<t>" --label "priority:<p>" --body-file <body file>
-   ```
-
 ## Return
 
-Just the created issue URL, or the work item or request page's address (and one line if you set `needs-grooming` or `blocked`,
+Just the request page's address or the created issue URL (and one line if you set `needs-grooming` or `blocked`,
 saying why). Then `Still flagged:` with each sentence the reader flagged on its
 last read and the reader's note, or `none`, or that the read failed. You are a
 tool — no preamble, no summary of the whole backlog. Your final message is the
