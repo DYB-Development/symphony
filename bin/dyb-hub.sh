@@ -22,7 +22,7 @@ USAGE
 }
 
 connection="${SYMPHONY_DYB_WEB_FILE:-$HOME/.config/symphony/dyb_web}"
-major=2
+major=5
 
 value() {
   sed -n "s/^$1=//p" "$connection" | head -1
