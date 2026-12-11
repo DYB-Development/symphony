@@ -165,7 +165,7 @@ echo "work-store.sh take:"
 
 take() {
   (cd "$REPO" && PATH="$STUB_BIN:$PATH" SYMPHONY_WORK_DIR="$SETTINGS" SYMPHONY_DYB_WEB_FILE="$CONNECTION" STUB_SENT="$WORK/sent" \
-    STUB_CLAIM_BODY='{"answer": 12}' STUB_BODY='{"answer": {"title": "Export quotes", "branch": "12-export-quotes"}}' "$SCRIPT" take 12)
+    STUB_CLAIM_BODY='{"answer": {"id": 12, "work_item_address": "https://dyb.example/console/pipelines/work_items/12"}}' STUB_BODY='{"answer": {"title": "Export quotes", "branch": "12-export-quotes"}}' "$SCRIPT" take 12)
 }
 
 rm -f "$WORK/calls"
@@ -245,7 +245,7 @@ echo "work-store.sh take-next:"
 printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3}' > "$SETTINGS/shop.json"
 rm -f "$WORK/sent" "$WORK/calls"
 (cd "$REPO" && PATH="$STUB_BIN:$PATH" SYMPHONY_WORK_DIR="$SETTINGS" SYMPHONY_DYB_WEB_FILE="$CONNECTION" STUB_SENT="$WORK/sent" STUB_CALLS="$WORK/calls" \
-  STUB_CLAIM_BODY='{"answer": 12}' STUB_BODY='{"answer": {"title": "Export quotes"}}' "$SCRIPT" take-next >/dev/null 2>&1)
+  STUB_CLAIM_BODY='{"answer": {"id": 12, "work_item_address": "https://dyb.example/console/pipelines/work_items/12"}}' STUB_BODY='{"answer": {"title": "Export quotes"}}' "$SCRIPT" take-next >/dev/null 2>&1)
 assert_equals "https://dyb.example/api/v1/hubs/pipelines/take_next_work_item" "$(head -1 "$WORK/calls" 2>&1)" \
   "takes the next ready work item by hand, which starts no pipeline run"
 
@@ -254,7 +254,7 @@ assert_equals "{\"session\":\"$(whoami)@$(hostname -s)\",\"repo\":\"acme/shop\"}
 
 assert_equals '{"title":"Export quotes","id":12}' \
   "$(cd "$REPO" && PATH="$STUB_BIN:$PATH" SYMPHONY_WORK_DIR="$SETTINGS" SYMPHONY_DYB_WEB_FILE="$CONNECTION" STUB_SENT="$WORK/sent" \
-     STUB_CLAIM_BODY='{"answer": 12}' STUB_BODY='{"answer": {"title": "Export quotes"}}' "$SCRIPT" take-next 2>&1)" \
+     STUB_CLAIM_BODY='{"answer": {"id": 12, "work_item_address": "https://dyb.example/console/pipelines/work_items/12"}}' STUB_BODY='{"answer": {"title": "Export quotes"}}' "$SCRIPT" take-next 2>&1)" \
   "prints the claimed work item with its id as production reads it"
 
 assert_equals $'No work is ready to take.\nexit 1' \
