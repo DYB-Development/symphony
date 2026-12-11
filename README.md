@@ -416,12 +416,12 @@ repo's main clone:
   "store": "dyb_web",
   "repo": "acme/shop",
   "pipeline_id": 3,
-  "own_project_id": 7
+  "project_id": 7
 }
 ```
 
 `repo` is the name of the repo's Repo record in production, and `pipeline_id`
-is the pipeline its work runs on. The link is one of `own_project_id`, `job_id`
+is the pipeline its work runs on. The link is one of `project_id`, `job_id`
 or `product_id`. A `store` other than `github` or `dyb_web` is refused.
 
 Put the production address and your API token in `~/.config/symphony/dyb_web`:
