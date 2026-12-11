@@ -92,7 +92,7 @@ check() {
        else "production holds no published pipeline with id \($pipeline)" end),
       (if $choices.repos | index($repo) then empty
        else "production holds no repo named \($repo)" end),
-      ({own_project_id: "own_projects", job_id: "jobs", product_id: "products"} as $lists
+      ({project_id: "projects", job_id: "jobs", product_id: "products"} as $lists
        | to_entries[] | select($lists[.key]) | .key as $key | .value as $id
        | if [$choices[$lists[$key]][].id] | index($id) then empty
          else "production holds no \($key | rtrimstr("_id") | gsub("_"; " ")) with id \($id)" end)')"
@@ -103,7 +103,7 @@ file_plan() {
   local fields id
   fields="$("$(dirname "$0")/plan-fields.sh" "$2")"
   id="$(setting | jq --arg title "$1" --argjson fields "$fields" \
-    '{title: $title, priority: "medium"} + (with_entries(select(.key | IN("own_project_id", "job_id", "product_id")))) + $fields' \
+    '{title: $title, priority: "medium"} + (with_entries(select(.key | IN("project_id", "job_id", "product_id")))) + $fields' \
     | "$(dirname "$0")/dyb-hub.sh" post add_plan)"
   "$(dirname "$0")/dyb-hub.sh" page "/console/pipelines/plans/$id"
 }
@@ -122,7 +122,7 @@ file_task() {
   local id
   id="$(setting | jq --arg title "$title" --rawfile body "$body" '
     ($body | capture("(?m)^## Acceptance criteria\n(?<text>[\\s\\S]*?)(?=\n## |\\z)").text) as $criteria
-    | with_entries(select(.key | IN("repo", "pipeline_id", "own_project_id", "job_id", "product_id")))
+    | with_entries(select(.key | IN("repo", "pipeline_id", "project_id", "job_id", "product_id")))
     + {title: $title,
        request: ($body | sub("## Acceptance criteria\n[\\s\\S]*?\n(?=## )"; "")),
        acceptance_criteria: ([$criteria | scan("(?m)^- (?:\\[[ x]\\] )?(.+)$")[0]] | join("\n")),

@@ -38,8 +38,8 @@ echo "work-store.sh show:"
 
 assert_equals "github" "$(store show 2>&1)" "reports a repo with no setting as using GitHub"
 
-printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "own_project_id": 7}' > "$SETTINGS/shop.json"
-assert_equals $'dyb_web\nrepo=acme/shop\npipeline_id=3\nown_project_id=7' "$(store show 2>&1)" \
+printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "project_id": 7}' > "$SETTINGS/shop.json"
+assert_equals $'dyb_web\nrepo=acme/shop\npipeline_id=3\nproject_id=7' "$(store show 2>&1)" \
   "reports a repo set to dyb_web with the repo, pipeline and link its setting names"
 
 printf '{"store": "jira"}' > "$SETTINGS/shop.json"
@@ -70,21 +70,21 @@ check() {
   (cd "$REPO" && PATH="$STUB_BIN:$PATH" SYMPHONY_WORK_DIR="$SETTINGS" SYMPHONY_DYB_WEB_FILE="$CONNECTION" STUB_BODY="$1" "$SCRIPT" check)
 }
 
-printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "own_project_id": 7}' > "$SETTINGS/shop.json"
+printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "project_id": 7}' > "$SETTINGS/shop.json"
 assert_equals "production answers" \
-  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": ["acme/shop"], "jobs": [], "products": [], "own_projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
+  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": ["acme/shop"], "jobs": [], "products": [], "projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
   "reports that production answers when the connection's URL and token are right"
 
 assert_equals $'production answers\nproduction holds no published pipeline with id 3' \
-  "$(check '{"answer": {"pipelines": [], "repos": ["acme/shop"], "jobs": [], "products": [], "own_projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
+  "$(check '{"answer": {"pipelines": [], "repos": ["acme/shop"], "jobs": [], "products": [], "projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
   "names the pipeline production does not hold"
 
 assert_equals $'production answers\nproduction holds no repo named acme/shop' \
-  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": [], "jobs": [], "products": [], "own_projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
+  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": [], "jobs": [], "products": [], "projects": [{"id": 7, "name": "Shop"}], "tasks": []}}' 2>&1)" \
   "names the repo production does not hold"
 
-assert_equals $'production answers\nproduction holds no own project with id 7' \
-  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": ["acme/shop"], "jobs": [{"id": 7, "name": "Shop"}], "products": [], "own_projects": [], "tasks": []}}' 2>&1)" \
+assert_equals $'production answers\nproduction holds no project with id 7' \
+  "$(check '{"answer": {"pipelines": [{"id": 3, "name": "Test-first change"}], "repos": ["acme/shop"], "jobs": [{"id": 7, "name": "Shop"}], "products": [], "projects": [], "tasks": []}}' 2>&1)" \
   "names the link production does not hold"
 
 echo ""
@@ -95,8 +95,8 @@ file_plan() {
 }
 
 file_plan '{"answer": 12}' >/dev/null 2>&1
-assert_equals '{"title":"Quote-to-order conversion","priority":"medium","own_project_id":7,"rule":"A quote is a source and the order is the product."}' \
-  "$(jq -c '{title, priority, own_project_id, rule}' "$WORK/sent" 2>&1)" \
+assert_equals '{"title":"Quote-to-order conversion","priority":"medium","project_id":7,"rule":"A quote is a source and the order is the product."}' \
+  "$(jq -c '{title, priority, project_id, rule}' "$WORK/sent" 2>&1)" \
   "sends a dyb_web repo's plan to production as a draft linked as its setting names"
 
 assert_equals "https://dyb.example/console/pipelines/plans/12" "$(file_plan '{"answer": 12}' 2>&1)" "prints the address of the plan's production page"
@@ -127,7 +127,7 @@ assert_equals $'A rep downloads a CSV of their quotes.\nThe CSV holds each quote
 assert_equals "$(sed '/^## Acceptance criteria/,/^## Out of scope/{/^## Out of scope/!d;}' "$SCRIPT_DIR/fixtures/task-body.md")" "$(jq -r .request "$WORK/sent" 2>&1)" \
   "sends the rest of the task body to production as the work item's request"
 
-assert_equals '{"repo":"acme/shop","pipeline_id":3,"own_project_id":7}' "$(jq -c '{repo, pipeline_id, own_project_id}' "$WORK/sent" 2>&1)" \
+assert_equals '{"repo":"acme/shop","pipeline_id":3,"project_id":7}' "$(jq -c '{repo, pipeline_id, project_id}' "$WORK/sent" 2>&1)" \
   "sends the work item for the repo, pipeline and link the repo's setting names"
 
 file_task 14 15 >/dev/null 2>&1
@@ -154,7 +154,7 @@ assert_equals "issue create --repo acme/shop --title Export quotes --body-file $
   "files a GitHub issue with the task's title, body and labels in a repo with no setting"
 
 rm -f "$WORK/gh-args"
-printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "own_project_id": 7}' > "$SETTINGS/shop.json"
+printf '{"store": "dyb_web", "repo": "acme/shop", "pipeline_id": 3, "project_id": 7}' > "$SETTINGS/shop.json"
 output=$(cd "$REPO" && PATH="$STUB_BIN:$PATH" SYMPHONY_WORK_DIR="$SETTINGS" SYMPHONY_DYB_WEB_FILE="$CONNECTION" STUB_SENT="$WORK/sent" STUB_GH_ARGS="$WORK/gh-args" STUB_STATUS=500 STUB_BODY='{"error": "Something went wrong."}' \
   "$SCRIPT" file-task acme/shop "Export quotes" "$SCRIPT_DIR/fixtures/task-body.md" "type:task" 2>&1)
 assert_equals $'1 Something went wrong.\nGitHub not called' "$? $output"$'\n'"$([ -e "$WORK/gh-args" ] && echo GitHub called || echo GitHub not called)" \
